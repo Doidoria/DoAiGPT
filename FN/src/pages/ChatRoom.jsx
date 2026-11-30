@@ -1,6 +1,6 @@
 // src/pages/ChatRoom.jsx
 import '../css/ChatRoom.scss';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useOutletContext, useParams, useLocation } from 'react-router-dom';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -35,7 +35,7 @@ const detectLanguage = (codeText) => {
     if (/function\s+\w+|const\s+\w+|let\s+\w+|=>/.test(sample)) return "javascript";
     if (/<[a-z]+[^>]*>/i.test(sample)) return "html";
     if (/{[\s\S]*}/.test(sample) && sample.includes(":")) return "json";
-    if (/\.[a-z\-]+\s*\{/.test(sample)) return "css";
+    if (/\.[a-z-]+\s*\{/.test(sample)) return "css";
     if (/^\$[\w]/.test(sample)) return "bash";
 
     return "code"; // fallback
@@ -127,10 +127,7 @@ const ChatRoom = () => {
     const [showScrollDown, setShowScrollDown] = useState(false);
     const { text, setText, isListening, startListening, stopListening } = useSpeechToText();
 
-    const initialFiles = location.state?.initialFiles || [];
-
     const {
-        activeChatId,
         setActiveChatId,
         chatRooms,
         setChatRooms,
@@ -139,9 +136,10 @@ const ChatRoom = () => {
     useAutosizeTextarea(textareaRef, message);
 
     // 현재 채팅방의 대화 목록
-    const currentChats = urlChatId
-        ? chatRooms[urlChatId]?.history || []
-        : [];
+    const currentChats = useMemo(
+        () => (urlChatId ? chatRooms[urlChatId]?.history || [] : []),
+        [urlChatId, chatRooms]
+    );
 
     // 처음 들어왔을 때 activeChatId 세팅
     useEffect(() => {
@@ -152,10 +150,11 @@ const ChatRoom = () => {
 
     // 메인에서 넘어온 파일들 초기 세팅
     useEffect(() => {
-        if (initialFiles.length > 0) {
+        const initialFiles = location.state?.initialFiles;
+        if (initialFiles && initialFiles.length > 0) {
             setFiles(initialFiles);
         }
-    }, [initialFiles]);
+    }, [location.state]);
 
     // 새 메시지 오면 자동 스크롤
     useEffect(() => {
@@ -176,7 +175,7 @@ const ChatRoom = () => {
 
         el.addEventListener("scroll", handleScroll);
         return () => el.removeEventListener("scroll", handleScroll);
-    }, []);
+    }, [scrollAreaRef]);
 
     // 스크롤 맨 아래로
     const scrollToBottom = () => {
@@ -517,7 +516,7 @@ const ChatRoom = () => {
                                             {renderRichText(chat.content, handleCopy, chat.role)}
 
                                             {link && (
-                                                <a className="chat_link_btn" href={link} target="_blank">
+                                                <a className="chat_link_btn" href={link} target="_blank" rel="noopener noreferrer">
                                                     바로가기
                                                 </a>
                                             )}

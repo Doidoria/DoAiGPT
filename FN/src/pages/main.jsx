@@ -16,12 +16,7 @@ const BASE_URL = process.env.REACT_APP_API_BASE_URL || '';
 const CHAT_API_URL = `${BASE_URL}/api/chat`;
 
 const Home = () => {
-    const {
-        activeChatId,
-        setActiveChatId,
-        chatRooms,
-        setChatRooms,
-    } = useOutletContext();
+    const { setActiveChatId, setChatRooms } = useOutletContext();
 
     const navigate = useNavigate();
     const textareaRef = useRef(null);

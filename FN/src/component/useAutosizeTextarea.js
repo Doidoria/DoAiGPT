@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 
 /**
  * 텍스트 내용에 따라 textarea의 높이를 자동으로 조절하는 커스텀 훅
